@@ -17,7 +17,7 @@
         body { 
             background-color: var(--bg-color); 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            height: 100vh; 
+            height: 100vh; height: 100dvh; 
             overflow: hidden; 
             margin: 0; 
             padding: 0; 
@@ -29,7 +29,8 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 60px;
+            height: calc(60px + env(safe-area-inset-bottom));
+            box-sizing: border-box;
             background-color: #ffffff;
             border-top: 1px solid #e2e8f0;
             display: flex;
@@ -71,10 +72,16 @@
         .system-container {
             width: 100vw;
             height: calc(100vh - 60px - env(safe-area-inset-bottom));
+            height: calc(100dvh - 60px - env(safe-area-inset-bottom));
             position: relative;
             display: none;
         }
         .system-container.active { display: block; }
+
+        /* 📱 統一增加底部留白，防止貼齊底部或被導覽列遮擋 */
+        .list-body, .detail-body, .sys2-page, #sys3_appContainer, #system0, #sys1_startupOverlay {
+            padding-bottom: 90px !important;
+        }
 
         /* ================================================== */
         /* 系統 0: 首頁儀表板 專屬 CSS */
