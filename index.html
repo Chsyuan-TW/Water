@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <!-- 📱 鎖定手機畫面比例，防止縮放跑版 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📱 水籍資料隨身版</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* ================================================== */
+        /* 🚀 啟動匯入畫面 (Overlay) 專用 CSS */
+        /* ================================================== */
+        #startupOverlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #f8fafc; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            overflow-y: auto; padding: 15px;
+        }
+        .converter-card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; border: 1px solid #e2e8f0; margin-bottom: 20px;}
+        .file-zone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 12px; background-color: #f1f5f9; text-align: left; margin-bottom: 12px; }
+        .file-zone h6 { font-size: 0.95rem; margin-bottom: 8px; }
+        .status-box { padding: 12px; border-radius: 8px; font-weight: bold; display: none; font-size: 0.9rem; }
+        .status-loading { background-color: #fff7ed; border: 1px solid #ffedd5; color: #c2410c; }
+        .status-success { background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .debug-panel { background-color: #1e293b; color: #38bdf8; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.75rem; margin-top: 15px; border: 1px solid #334155; max-height: 150px; overflow-y: auto;}
+
+        /* ================================================== */
+        /* 📱 手機版專屬 APP 介面 CSS */
+        /* ================================================== */
+        body { background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; height: 100vh; overflow: hidden; margin: 0; padding: 0; }
+        
+        .app-container { display: none; width: 100vw; height: 100vh; overflow: hidden; position: relative; }
+        
+        /* 頁面切換設定 */
+        .page-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #f1f5f9; transition: transform 0.3s ease-in-out; display: flex; flex-direction: column; overflow: hidden; }
+        #listView { transform: translateX(0); z-index: 10; }
+        #detailView { transform: translateX(100%); z-index: 20; background: #fff; }
+        
+        /* 啟用動畫切換狀態 */
+        .show-detail #listView { transform: translateX(-30%); }
+        .show-detail #detailView { transform: translateX(0); }
+
+        /* ⬅️ 列表頁 CSS */
+        .list-header { padding: 12px 12px 8px 12px; background: white; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; z-index: 11; box-shadow: 0 2px 4px rgba(0,0,0,0.02);}
+        .list-body { flex: 1; overflow-y: auto; padding: 8px; }
+        
+        .list-group-item-action { cursor: pointer; padding: 12px; border-radius: 8px !important; margin-bottom: 8px; border: 1px solid #e2e8f0; font-size: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        .list-group-item-action.active { background-color: #0d6efd; border-color: #0d6efd; color: white; }
+
+        /* ➡️ 詳細頁 CSS */
+        .detail-header { padding: 10px 12px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 21; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .detail-body { flex: 1; overflow-y: auto; padding: 12px; background-color: #f8fafc; }
+        .detail-card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; margin-bottom: 15px;}
+        
+        /* 手機版雙欄表格 (左標題、右內容) */
+        .info-table { width: 100%; border-collapse: collapse; }
+        .info-table th { background-color: #f8fafc; color: #475569; font-weight: 600; width: 35%; text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
+        .info-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-size: 1.05rem; word-break: break-all; }
+        .info-table tr:last-child th, .info-table tr:last-child td { border-bottom: none; }
+        
+        .large-val { font-size: 1.15rem !important; }
+        .history-val { font-size: 1.1rem !important; }
+        .badge-lg { font-size: 0.85rem; padding: 4px 6px; }
+        
+        .link-zone { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; margin-top: 12px; }
+        .links-flex-container { display: flex; flex-wrap: wrap; gap: 8px; }
+        
+        .large-font-input { font-size: 1.05rem !important; }
+        .search-wrapper { position: relative; width: 100%; }
+        .search-wrapper .form-control { padding-right: 38px !important; } 
+        .search-clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8; font-size: 1.5rem; font-weight: bold; line-height: 1; user-select: none; display: none; padding: 5px; }
+
+        /* 現場照片區塊 (整合至詳細頁下方) */
+        .photo-section { background: white; border-radius: 12px; padding: 15px; border: 2px dashed #cbd5e1; text-align: center; margin-bottom: 20px;}
+        .photo-img-box { width: 100%; height: 200px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<!-- 🚀 啟動匯入畫面 -->
+<div id="startupOverlay">
+    <div class="converter-card">
+        <h4 class="text-primary fw-bold text-center mb-1">💧 水籍隨身版匯入</h4>
+        <p class="text-muted text-center mb-3" style="font-size: 0.85rem;">請選取資料檔，資料僅於手機記憶體運行。</p>
+
+        <div class="file-zone" style="border-color: #0d6efd;">
+            <h6 class="fw-bold text-primary">📁 1. 用戶水籍資料 CSV</h6>
+            <input type="file" id="fileCompany" class="form-control form-control-sm" accept=".csv">
+        </div>
+
+        <div class="file-zone" style="border-color: #198754;">
+            <h6 class="fw-bold text-success">📞 2. 用戶電話資料 CSV</h6>
+            <input type="file" id="filePhoneTable" class="form-control form-control-sm" accept=".csv">
+        </div>
+
+        <div class="file-zone" style="border-color: #ea580c;">
+            <h6 class="fw-bold" style="color: #ea580c;">📥 3. 個人備份資料 CSV</h6>
+            <input type="file" id="fileBackup" class="form-control form-control-sm" accept=".csv">
+        </div>
+
+        <div class="d-grid mt-3">
+            <button id="btnProcess" class="btn btn-primary py-2 fw-bold shadow">⚡ 載入並啟動系統</button>
+        </div>
+
+        <div id="statusBox" class="status-box mt-3 text-center"></div>
+
+        <div class="debug-panel">
+            <div class="fw-bold text-white border-bottom border-secondary pb-1 mb-1">🔍 運行紀錄：</div>
+            <div id="debugLog">等待匯入...</div>
+        </div>
+    </div>
+</div>
+
+<!-- 💧 主系統容器 -->
+<div id="appContainer" class="app-container">
+    
+    <!-- 📱 頁面一：搜尋列表 (List View) -->
+    <div id="listView" class="page-view">
+        <div class="list-header">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="text-primary fw-bold mb-0">💧 隨身水籍查詢</h5>
+                <button id="btnExport" class="btn btn-outline-warning btn-sm fw-bold">📥 備份註記</button>
+            </div>
+            
+            <div class="mb-2">
+                <select id="searchTarget" class="form-select large-font-input py-1">
+                    <option value="all">🔍 搜尋全部欄位</option>
+                    <option value="id">💧 水號</option>
+                    <option value="name">👤 用戶名稱</option>
+                    <option value="address">🏠 地址 (裝置/通訊)</option>
+                    <option value="phone">☎️ 電話 (電話1/2)</option>
+                    <option value="meter">🕛 表號</option>
+                    <option value="history">⏳ 歷史註記</option>
+                    <option value="note">✍️ 本日新增註記</option>
+                </select>
+            </div>
+            
+            <div class="mb-2 search-wrapper">
+                <input type="text" id="keyword" class="form-control large-font-input py-2" placeholder="輸入關鍵字...">
+                <span id="searchClear" class="search-clear-btn" title="清除關鍵字">×</span>
+            </div>
+
+            <div id="displayFieldArea" class="mb-1">
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="displayField" id="dispName" value="用戶名稱" checked>
+                    <label class="btn btn-outline-primary btn-sm py-1" for="dispName">👤 用戶</label>
+                    <input type="radio" class="btn-check" name="displayField" id="dispId" value="水號">
+                    <label class="btn btn-outline-primary btn-sm py-1" for="dispId">💧 水號</label>
+                    <input type="radio" class="btn-check" name="displayField" id="dispAddr" value="裝置地址">
+                    <label class="btn btn-outline-primary btn-sm py-1" for="dispAddr">🏠 地址</label>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-2 px-1" style="font-size:0.8rem;">
+                <span id="progressText" class="fw-bold text-secondary">0 / 0 筆</span>
+            </div>
+        </div>
+
+        <div class="list-body">
+            <div id="resultList" class="list-group list-group-flush"></div>
+        </div>
+    </div>
+
+    <!-- 📱 頁面二：詳細資料 (Detail View) -->
+    <div id="detailView" class="page-view">
+        <div class="detail-header">
+            <button id="btnBackToList" class="btn btn-secondary btn-sm fw-bold">◀ 返回列表</button>
+            <div class="btn-group">
+                <button id="btnPrev" class="btn btn-outline-primary btn-sm">▲ 上一筆</button>
+                <button id="btnNext" class="btn btn-outline-primary btn-sm">下一筆 ▼</button>
+            </div>
+        </div>
+        
+        <div class="detail-body" id="detailBodyScroll">
+            <!-- 狀態與工作區 -->
+            <div class="d-flex justify-content-between mb-2 px-1">
+                <span id="valWorkArea" class="badge bg-primary badge-lg">工作區</span>
+                <span id="valStatus" class="badge bg-secondary badge-lg">動態</span>
+            </div>
+
+            <div class="detail-card">
+                <!-- 手機版專用雙欄表格 -->
+                <table class="info-table">
+                    <tr><th>💧 水號</th><td id="valId" class="fw-bold text-primary large-val">-</td></tr>
+                    <tr><th>👤 用戶</th><td id="valName" class="fw-bold large-val">-</td></tr>
+                    <tr><th>🕛 表號</th><td id="valMeter" class="fw-bold">-</td></tr>
+                    <tr><th>📏 口徑</th><td id="valSize">-</td></tr>
+                    <tr><th>💧 種別</th><td id="valType">-</td></tr>
+                    <tr><th>📞 電話一</th><td id="valPhone1">-</td></tr>
+                    <tr><th>📱 電話二</th><td id="valPhone2">-</td></tr>
+                    <tr><th>🏠 裝置</th><td id="valAddr1" class="text-muted">-</td></tr>
+                    <tr><th>✉️ 通訊</th><td id="valAddr2" class="text-muted">-</td></tr>
+                    <tr><th>✍️ 歷史</th><td id="valHistoryNote" class="text-danger fw-bold bg-light history-val">-</td></tr>
+                </table>
+            </div>
+
+            <!-- 🌐 系統連結 -->
+            <div class="link-zone">
+                <span class="text-success fw-bold d-block mb-2 small">🌐 相關連結 (開新分頁)：</span>
+                <div id="dynamicLinks" class="links-flex-container"></div>
+            </div>
+
+            <!-- ✍️ 本機註記區塊 -->
+            <div class="mt-3 bg-white p-3 rounded-3 border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label fw-bold text-secondary mb-0">✍️ 現場註記</label>
+                    <button id="btnSaveNext" class="btn btn-primary btn-sm fw-bold px-3">💾 儲存</button>
+                </div>
+                <textarea id="userNote" class="form-control" rows="3" style="font-size:1.1rem; background-color: #f8fafc;" placeholder="輸入註記..."></textarea>
+                <div class="mt-2 d-flex gap-2">
+                    <span id="localSaveStatus" class="badge bg-success d-none">💾 本機已存</span>
+                    <span id="cloudSyncStatus" class="badge bg-info text-dark d-none">☁️ 雲端同步</span>
+                </div>
+            </div>
+            
+            <!-- 📷 照片區塊 -->
+            <div class="photo-section mt-3">
+                <h6 class="fw-bold text-secondary text-start mb-2">📷 現場照片</h6>
+                <div id="photoPageIndicator" class="badge bg-secondary mb-2 d-none">頁次 1/1</div>
+                
+                <div id="photoListContainer" class="d-none">
+                    <div class="photo-img-box"><img id="imgLive_0" src="" style="max-height: 100%; max-width: 100%; object-fit: contain;"></div>
+                    <div class="photo-img-box"><img id="imgLive_1" src="" style="max-height: 100%; max-width: 100%; object-fit: contain;"></div>
+                    <div class="photo-img-box"><img id="imgLive_2" src="" style="max-height: 100%; max-width: 100%; object-fit: contain;"></div>
+                    
+                    <div id="photoPageControls" class="d-none d-flex justify-content-between mt-2">
+                        <button id="btnPhotoPrev" class="btn btn-outline-primary btn-sm fw-bold w-45">◀ 上一頁</button>
+                        <button id="btnPhotoNext" class="btn btn-outline-primary btn-sm fw-bold w-45">下一頁 ▶</button>
+                    </div>
+                </div>
+                
+                <div id="photoEmptyText" style="color: #94a3b8; padding: 20px 0;">
+                    <div style="font-size: 2rem;">📷</div>
+                    <div style="font-size: 0.9rem;">無照片紀錄</div>
+                </div>
+            </div>
+            <!-- 留白空間以便滾動 -->
+            <div style="height: 40px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =======================================================
+// 📂 第一部分：檔案讀取與無損合併邏輯 (保留不變)
+// =======================================================
+function logDebug(msg, color = "#38bdf8") {
+    let box = document.getElementById('debugLog');
+    if (box.innerHTML.includes("等待匯入")) box.innerHTML = "";
+    box.innerHTML += `<span style="color: ${color}">${msg}</span><br>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function restoreScientificNotation(val, isPhone = false) {
+    if (!val) return "";
+    let s = val.toString().trim();
+    if (s === "#N/A" || s === "null" || s === "undefined" || s === "NaN" || s === " ") return "";
+    
+    if (isPhone) {
+        if (/^[+\-]?\d+(\.\d+)?[eE][+\-]?\d+$/.test(s)) {
+            try { let num = Number(s); if (!isNaN(num)) s = num.toFixed(0); } catch (e) {}
+        }
+        s = s.replace(/\D/g, ''); 
+        if (s.startsWith('9') && s.length === 9) { s = '0' + s; }
+        return s;
+    } 
+    
+    if (/[eE]/.test(s)) {
+        if (/^[+\-]?\d+(\.\d+)?[eE][+\-]?\d+$/.test(s)) {
+            try {
+                let parts = s.split(/[eE]/);
+                let exp = parseInt(parts[1], 10);
+                if (exp > 0 && exp < 30) {
+                    let num = Number(s);
+                    if (!isNaN(num)) return num.toFixed(0);
+                }
+            } catch (e) {}
+        }
+        return s;
+    }
+    return s;
+}
+
+function parseCSV(text) {
+    if (!text) return [];
+    text = text.replace(/^[\ufeff\ufffe\u200b\u00a0]+/, '');
+    let firstLine = text.split(/\r?\n/)[0];
+    let delimiter = ',';
+    if (firstLine.includes(';')) delimiter = ';';
+    else if (firstLine.includes('\t')) delimiter = '\t';
+    
+    let lines = []; let row = [""]; let inQuotes = false;
+    
+    for (let i = 0; i < text.length; i++) {
+        let c = text[i]; let next = text[i+1];
+        if (c === '"') {
+            if (inQuotes && next === '"') { row[row.length - 1] += '"'; i++; } 
+            else { inQuotes = !inQuotes; }
+        } else if (c === delimiter && !inQuotes) {
+            row.push('');
+        } else if ((c === '\r' || c === '\n') && !inQuotes) {
+            if (c === '\r' && next === '\n') { i++; }
+            lines.push(row.map(cell => cell.trim())); row = [''];
+        } else {
+            row[row.length - 1] += c;
+        }
+    }
+    if (row.length > 1 || row[0] !== '') lines.push(row.map(cell => cell.trim()));
+    return lines;
+}
+
+function readFileSmartEncoding(file) {
+    return new Promise((resolve) => {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            let bytes = new Uint8Array(e.target.result);
+            let isUtf8 = true; let i = 0;
+            while (i < bytes.length) {
+                if (bytes[i] <= 0x7F) { i += 1; }
+                else if (bytes[i] >= 0xC2 && bytes[i] <= 0xDF) {
+                    if (i + 1 < bytes.length && bytes[i+1] >= 0x80 && bytes[i+1] <= 0xBF) { i += 2; }
+                    else { isUtf8 = false; break; }
+                } else if (bytes[i] >= 0xE0 && bytes[i] <= 0xEF) {
+                    if (i + 2 < bytes.length && bytes[i+1] >= 0x80 && bytes[i+1] <= 0xBF && bytes[i+2] >= 0x80 && bytes[i+2] <= 0xBF) { i += 3; }
+                    else { isUtf8 = false; break; }
+                } else { isUtf8 = false; break; }
+            }
+            let decoder = new TextDecoder(isUtf8 ? 'utf-8' : 'big5');
+            resolve(decoder.decode(bytes));
+        };
+        reader.readAsArrayBuffer(file);
+    });
+}
+
+function cleanVal(val) {
+    if (!val) return "";
+    let s = val.toString().trim().replace(/[\u00a0\u200b]/g, ''); 
+    if (s === "#N/A" || s === "null" || s === "undefined" || s === "NaN") return "";
+    return s;
+}
+
+document.getElementById('btnProcess').addEventListener('click', async () => {
+    let fileCompany = document.getElementById('fileCompany').files[0];
+    let filePhoneTable = document.getElementById('filePhoneTable').files[0];
+    let fileBackup = document.getElementById('fileBackup').files[0];
+
+    if (!fileCompany || !filePhoneTable) {
+        alert("請務必選擇【用戶水籍資料】與【用戶電話資料】兩個檔案！");
+        return;
+    }
+
+    document.getElementById('debugLog').innerHTML = ""; 
+    logDebug("🚀 啟動無損合併流程...");
+
+    let statusBox = document.getElementById('statusBox');
+    statusBox.className = "status-box mt-3 text-center status-loading";
+    statusBox.innerHTML = "⏳ 正在處理資料中...";
+    statusBox.style.display = 'block';
+
+    setTimeout(async () => {
+        try {
+            let compText = await readFileSmartEncoding(fileCompany);
+            let compRows = parseCSV(compText);
+            logDebug(`📁 主表剖析完成: ${compRows.length - 1} 筆。`);
+            
+            let compHeader = compRows[0].map(h => h.trim().replace(/[\ufeff\ufffe\u200b\u00a0]/g, ''));
+            let idxId = compHeader.findIndex(h => h.includes("水號"));
+            let idxWork = compHeader.findIndex(h => h.includes("工作區"));
+            let idxSize = compHeader.findIndex(h => h.includes("口徑"));
+            let idxType = compHeader.findIndex(h => h.includes("用水種別"));
+            let idxStatus = compHeader.findIndex(h => h.includes("用戶動態"));
+            let idxName = compHeader.findIndex(h => h.includes("用戶名稱"));
+            let idxAddr2 = compHeader.findIndex(h => h.includes("通訊地址"));
+            let idxAddr1 = compHeader.findIndex(h => h.includes("裝置地址"));
+            let idxMeter = compHeader.findIndex(h => h.includes("表號"));
+
+            if (idxId === -1) throw new Error("大表中找不到水號欄位！");
+
+            let phoneMap = new Map();
+            let phoneText = await readFileSmartEncoding(filePhoneTable);
+            let phoneRows = parseCSV(phoneText);
+            if (phoneRows.length > 1) {
+                let pHeader = phoneRows[0].map(h => h.trim().replace(/[\ufeff\ufeff\u200b\u00a0]/g, ''));
+                let pId = pHeader.findIndex(h => h.includes("水號"));
+                let pP1 = pHeader.findIndex(h => h.includes("電話一"));
+                let pP2 = pHeader.findIndex(h => h.includes("電話二"));
+                logDebug(`📞 電話表剖析完成。`);
+
+                for (let i = 1; i < phoneRows.length; i++) {
+                    let r = phoneRows[i];
+                    let idVal = (pId !== -1 && r[pId]) ? r[pId].trim() : "";
+                    if (!idVal) continue;
+                    phoneMap.set(idVal, {
+                        p1: pP1 !== -1 ? restoreScientificNotation(r[pP1], true) : "",
+                        p2: pP2 !== -1 ? restoreScientificNotation(r[pP2], true) : ""
+                    });
+                }
+            }
+
+            let backupMap = new Map();
+            if (fileBackup) {
+                let backText = await readFileSmartEncoding(fileBackup);
+                let backRows = parseCSV(backText);
+                
+                if (backRows.length > 0) {
+                    let bHeader = backRows[0].map(h => h.trim().replace(/[\ufeff\ufeff\u200b\u00a0]/g, ''));
+                    let bId = bHeader.findIndex(h => h.includes("水號"));
+                    let bLocalNote = bHeader.findIndex(h => h.includes("本機新增註記"));
+                    let bLocalDate = bHeader.findIndex(h => h.includes("本機新增日期"));
+                    let bHistory = bHeader.findIndex(h => h.includes("歷史備註"));
+                    let bPhoto = bHeader.findIndex(h => h.includes("照片"));
+
+                    for (let i = 1; i < backRows.length; i++) {
+                        let r = backRows[i];
+                        let idVal = (bId !== -1 && r[bId]) ? r[bId].trim() : "";
+                        if (!idVal) continue;
+
+                        let curLocalNote = bLocalNote !== -1 ? cleanVal(r[bLocalNote]) : "";
+                        let curLocalDate = bLocalDate !== -1 ? cleanVal(r[bLocalDate]) : "";
+                        let curHistory = bHistory !== -1 ? cleanVal(r[bHistory]) : "";
+                        if (curHistory === "無歷史彙整註記") curHistory = "";
+                        let curPhoto = bPhoto !== -1 ? cleanVal(r[bPhoto]) : "";
+
+                        if (!backupMap.has(idVal)) backupMap.set(idVal, { notesList: [], photosList: [] });
+                        let target = backupMap.get(idVal);
+
+                        if (curLocalNote !== "") target.notesList.push((curLocalDate !== "" ? `[${curLocalDate}] ` : "") + curLocalNote);
+                        if (curHistory !== "") target.notesList.push(curHistory);
+                        if (curPhoto !== "") target.photosList.push(curPhoto);
+                    }
+                    logDebug(`📥 備份還原完成。`, "#22c55e");
+                }
+            }
+
+            let finalDataset = [];
+            for (let i = 1; i < compRows.length; i++) {
+                let row = compRows[i];
+                let waterId = row[idxId] ? row[idxId].trim() : "";
+                if (!waterId) continue;
+
+                let item = {
+                    "水號": waterId,
+                    "工作區": idxWork !== -1 ? cleanVal(row[idxWork]) : "",
+                    "口徑": (idxSize !== -1 ? row[idxSize].trim() : "").replace(/^0+/, ''),
+                    "用水種別": idxType !== -1 ? cleanVal(row[idxType]) : "",
+                    "用戶動態": idxStatus !== -1 ? cleanVal(row[idxStatus]) : "",
+                    "電話號碼1": phoneMap.has(waterId) ? phoneMap.get(waterId).p1 : "", 
+                    "電話號碼2": phoneMap.has(waterId) ? phoneMap.get(waterId).p2 : "", 
+                    "用戶名稱": idxName !== -1 ? cleanVal(row[idxName]) : "",
+                    "通訊地址": idxAddr2 !== -1 ? cleanVal(row[idxAddr2]) : "",
+                    "裝置地址": idxAddr1 !== -1 ? cleanVal(row[idxAddr1]) : "",
+                    "表號": idxMeter !== -1 ? restoreScientificNotation(row[idxMeter], false) : "", 
+                    "歷史註記": "",
+                    "照片": ""
+                };
+
+                if (backupMap.has(waterId)) {
+                    let bData = backupMap.get(waterId);
+                    if (bData.notesList.length > 0) item["歷史註記"] = bData.notesList.join(" \n ");
+                    if (bData.photosList.length > 0) item["照片"] = [...new Set(bData.photosList)].join(",");
+                }
+
+                for (let key in item) if (item[key] === "#N/A" || item[key] === "null" || item[key] === "undefined") item[key] = "";
+                finalDataset.push(item);
+            }
+
+            statusBox.className = "status-box mt-3 text-center status-success";
+            statusBox.innerHTML = `🎉 <b>處理完成！即將啟動...</b>`;
+            logDebug("🏁 進入主系統", "#22c55e");
+            
+            setTimeout(() => { startMainSystem(finalDataset); }, 600);
+
+        } catch (error) {
+            statusBox.className = "status-box mt-3 text-center status-loading";
+            statusBox.style.backgroundColor = "#fee2e2"; statusBox.style.color = "#b91c1c";
+            statusBox.innerHTML = `❌ 失敗：${error.message}`;
+            logDebug(`❌ 錯誤: ${error.message}`, "#ef4444");
+        }
+    }, 100);
+});
+
+// =======================================================
+// 📱 第二部分：手機版查詢系統與 UI 切換邏輯
+// =======================================================
+const externalLinksConfig = [
+    { name: "1-3-B 結清", url: "https://bmaps/BU/BU3C00.aspx" },
+    { name: "中結畫面", url: "https://bmaps/CTL2/BQCN4100.aspx" },
+    { name: "圖資系統", url: "http://10.6.1.46/ADlogin/login.aspx?Zone=06&System=wgisF" }
+];
+
+function toHalfWidth(str) {
+    if (!str) return "";
+    return str.toString().replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, " ");
+}
+
+let currentPhotoPage = 0;      
+let currentPhotosArray = [];   
+let currentRowData = null; 
+let dataset = [];
+let filteredData = [];
+let currentIndex = 0;
+let hasUnexportedData = false;
+
+// UI Elements
+const elAppContainer = document.getElementById('appContainer');
+const elKeyword = document.getElementById('keyword');
+const elSearchTarget = document.getElementById('searchTarget');
+const elProgress = document.getElementById('progressText');
+const elUserNote = document.getElementById('userNote');
+const elLocalSaveStatus = document.getElementById('localSaveStatus');
+const elCloudSyncStatus = document.getElementById('cloudSyncStatus');
+const elResultList = document.getElementById('resultList');
+const elDisplayFieldArea = document.getElementById('displayFieldArea');
+const elDynamicLinks = document.getElementById('dynamicLinks');
+const detailBodyScroll = document.getElementById('detailBodyScroll');
+
+// 📱 畫面切換控制
+function showDetailView() { elAppContainer.classList.add('show-detail'); detailBodyScroll.scrollTop = 0; }
+function showListView() { elAppContainer.classList.remove('show-detail'); }
+document.getElementById('btnBackToList').addEventListener('click', showListView);
+
+function startMainSystem(mergedData) {
+    dataset = mergedData.map(item => ({
+        ...item,
+        裝置地址_clean: toHalfWidth(item.裝置地址).toLowerCase(),
+        通訊地址_clean: toHalfWidth(item.通訊地址).toLowerCase(),
+        電話1_clean: toHalfWidth(item.電話號碼1),
+        電話2_clean: toHalfWidth(item.電話號碼2)
+    }));
+    filteredData = [...dataset];
+    
+    document.getElementById('startupOverlay').style.display = 'none'; 
+    elAppContainer.style.display = 'block';   
+    
+    rebuildList();
+}
+
+function renderCard() {
+    if (filteredData.length === 0) return;
+    
+    let row = filteredData[currentIndex];
+    
+    document.getElementById('valId').innerText = row.水號 || "-";
+    document.getElementById('valName').innerText = row.用戶名稱 || "-";
+    document.getElementById('valAddr1').innerText = row.裝置地址 || "-";
+    document.getElementById('valAddr2').innerText = row.通訊地址 || "-";
+    document.getElementById('valPhone1').innerText = row.電話號碼1 || "-";
+    document.getElementById('valPhone2').innerText = row.電話號碼2 || "-";
+    document.getElementById('valMeter').innerText = row.表號 || "-";
+    document.getElementById('valSize').innerText = (row.口徑 ? row.口徑 + " mm" : "-");
+    document.getElementById('valType').innerText = row.用水種別 || "-";
+    document.getElementById('valWorkArea').innerText = row.工作區 || "未分類";
+    document.getElementById('valStatus').innerText = row.用戶動態 || "未知";
+    document.getElementById('valHistoryNote').innerText = row.歷史註記 ? (row.註記日期 ? `[${row.註記日期}] ` : '') + row.歷史註記 : "無紀錄";
+    
+    processLivePhotos(row);
+    
+    elUserNote.value = localStorage.getItem("note_" + row.水號) || "";
+    elLocalSaveStatus.classList.add('d-none');
+    elCloudSyncStatus.classList.add('d-none');
+
+    updateExternalLinks(row.水號);
+}
+
+function processLivePhotos(row) {
+    currentPhotoPage = 0; currentPhotosArray = []; currentRowData = row; 
+    try {
+        if (row && row.照片 && row.照片.toString().trim() !== "") {
+            let rawUrls = row.照片.toString().split(/[,;\s\n]+/);
+            rawUrls.forEach(url => {
+                let match = url.match(/\/file\/d\/([a-zA-Z0-9_-]{28,35})/) || url.match(/[?&]id=([a-zA-Z0-9_-]{28,35})/);
+                if (match) currentPhotosArray.push(match[1]);
+            });
+        }
+    } catch (err) {}
+    updatePhotoUI();
+}
+
+function updatePhotoUI() {
+    let elPhotoListContainer = document.getElementById('photoListContainer');
+    let elPhotoEmptyText = document.getElementById('photoEmptyText');
+    let elPhotoPageIndicator = document.getElementById('photoPageIndicator');
+    let elPhotoPageControls = document.getElementById('photoPageControls');
+
+    if (currentPhotosArray.length === 0) {
+        elPhotoListContainer.classList.add('d-none');
+        elPhotoPageIndicator.classList.add('d-none');
+        elPhotoPageControls.classList.remove('d-flex');
+        elPhotoPageControls.classList.add('d-none');
+        elPhotoEmptyText.classList.remove('d-none');
+        return;
+    }
+
+    elPhotoEmptyText.classList.add('d-none');
+    elPhotoListContainer.classList.remove('d-none');
+
+    let totalPages = Math.ceil(currentPhotosArray.length / 3);
+    if (totalPages > 1) {
+        elPhotoPageIndicator.innerText = `頁次 ${currentPhotoPage + 1}/${totalPages} (共 ${currentPhotosArray.length} 張)`;
+        elPhotoPageIndicator.classList.remove('d-none');
+        elPhotoPageControls.classList.remove('d-none');
+        elPhotoPageControls.classList.add('d-flex');
+    } else {
+        elPhotoPageIndicator.classList.add('d-none');
+        elPhotoPageControls.classList.remove('d-flex');
+        elPhotoPageControls.classList.add('d-none');
+    }
+
+    for (let i = 0; i < 3; i++) {
+        let imgIndex = (currentPhotoPage * 3) + i;
+        let imgEl = document.getElementById(`imgLive_${i}`);
+        let pBox = imgEl.parentElement;
+
+        if (imgIndex < currentPhotosArray.length) {
+            let fileId = currentPhotosArray[imgIndex];
+            let isVideo = currentRowData.照片 && (currentRowData.照片.toLowerCase().includes('.mp4') || currentRowData.照片.toLowerCase().includes('.mov'));
+
+            if (isVideo) {
+                imgEl.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='%230d6efd'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z'/></svg>";
+            } else {
+                imgEl.src = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w600";
+            }
+            imgEl.onclick = () => window.open("https://drive.google.com/file/d/" + fileId + "/view?usp=drive_link", '_blank');
+            pBox.style.display = "flex";
+        } else {
+            imgEl.src = ""; imgEl.onclick = null; pBox.style.display = "none";
+        }
+    }
+}
+
+function updateExternalLinks(currentWaterId) {
+    elDynamicLinks.innerHTML = "";
+    externalLinksConfig.forEach(cfg => {
+        let btn = document.createElement('a');
+        btn.className = "btn btn-success btn-sm fw-bold px-3 py-2 shadow-sm w-100 text-center";
+        btn.target = "_blank"; btn.href = cfg.url; btn.innerText = cfg.name;
+        elDynamicLinks.appendChild(btn);
+    });
+}
+
+function rebuildList() {
+    elResultList.innerHTML = "";
+    let target = elSearchTarget.value;
+    let checkedRadio = document.querySelector('input[name="displayField"]:checked');
+    let allSearchDisplayField = checkedRadio ? checkedRadio.value : "用戶名稱";
+    
+    let rawKw = toHalfWidth(elKeyword.value.trim().toLowerCase());
+    let regexPattern = rawKw.replace(/[\*\s]+/g, ".*");
+    let searchRegex = new RegExp(regexPattern, "i");
+    let renderLimit = Math.min(filteredData.length, 150); // 手機板顯示上限調低避免卡頓
+
+    for (let i = 0; i < renderLimit; i++) {
+        let row = filteredData[i];
+        let displayText = "";
+
+        if (target === 'id') displayText = `💧 ${row.水號}`;
+        else if (target === 'name') displayText = `👤 ${row.用戶名稱}`;
+        else if (target === 'meter') displayText = `🏷️ ${row.表號}`;
+        else if (target === 'address') displayText = `📍 ${searchRegex.test(row.裝置地址_clean) ? row.裝置地址 : row.通訊地址}`;
+        else if (target === 'phone') displayText = `📞 ${row.電話號碼1}`;
+        else if (target === 'history') displayText = `⏳ ${row.歷史註記 || "無"}`;
+        else if (target === 'note') displayText = `✍️ ${localStorage.getItem("note_" + row.水號) || ""}`;
+        else if (target === 'all') {
+            if (!rawKw) {
+                displayText = allSearchDisplayField === '水號' ? `💧 ${row.水號}` : (allSearchDisplayField === '裝置地址' ? `📍 ${row.裝置地址}` : `👤 ${row.用戶名稱}`);
+            } else {
+                let localNote = (localStorage.getItem("note_" + row.水號) || "").toLowerCase();
+                if (searchRegex.test((row.用戶名稱 || "").toLowerCase())) displayText = `👤 ${row.用戶名稱}`;
+                else if (searchRegex.test(row.裝置地址_clean)) displayText = `📍 ${row.裝置地址}`;
+                else if (searchRegex.test((row.水號 || ""))) displayText = `💧 ${row.水號}`;
+                else if (searchRegex.test((row.表號 || "").toLowerCase())) displayText = `🏷️ ${row.表號}`;
+                else displayText = `👤 ${row.用戶名稱}`;
+            }
+        }
+
+        let button = document.createElement('div');
+        button.className = "list-group-item-action d-flex justify-content-between align-items-center bg-white";
+        button.innerHTML = `<span>${displayText}</span> <span class="text-primary fw-bold" style="font-size:0.8rem;">詳情 〉</span>`;
+        
+        button.addEventListener('click', () => {
+            currentIndex = i;
+            renderCard();
+            showDetailView(); // 📱 點擊後滑動顯示詳細頁面
+        });
+        elResultList.appendChild(button);
+    }
+    
+    elProgress.innerText = `符合: ${filteredData.length} 筆`;
+    if (filteredData.length > 150) {
+        let tip = document.createElement('div');
+        tip.className = "p-2 text-center small text-muted";
+        tip.innerText = `... 還有 ${filteredData.length - 150} 筆，請輸入更完整關鍵字 ...`;
+        elResultList.appendChild(tip);
+    }
+}
+
+function doSearch() {
+    let rawKw = toHalfWidth(elKeyword.value.trim().toLowerCase());
+    let target = elSearchTarget.value;
+    
+    const elSearchClear = document.getElementById('searchClear');
+    elSearchClear.style.display = elKeyword.value.length > 0 ? 'block' : 'none';
+    
+    if (target === 'all') elDisplayFieldArea.classList.remove('d-none');
+    else elDisplayFieldArea.classList.add('d-none');
+
+    if (!rawKw && target !== 'note') {
+        filteredData = [...dataset];
+    } else {
+        let searchRegex = new RegExp(rawKw.replace(/[\*\s]+/g, ".*"), "i");
+        filteredData = dataset.filter(item => {
+            let localNote = (localStorage.getItem("note_" + item.水號) || "");
+            if (target === 'id') return searchRegex.test((item.水號 || "").toLowerCase());
+            if (target === 'name') return searchRegex.test((item.用戶名稱 || "").toLowerCase());
+            if (target === 'meter') return searchRegex.test((item.表號 || "").toLowerCase());
+            if (target === 'address') return searchRegex.test(item.裝置地址_clean) || searchRegex.test(item.通訊地址_clean);
+            if (target === 'phone') return searchRegex.test(item.電話1_clean) || searchRegex.test(item.電話2_clean);
+            if (target === 'history') return searchRegex.test((item.歷史註記 || "").toLowerCase());
+            if (target === 'note') return (!rawKw) ? localNote.length > 0 : (localNote.length > 0 && searchRegex.test(localNote.toLowerCase()));
+            if (target === 'all') return searchRegex.test((item.水號 || "").toLowerCase()) || searchRegex.test((item.用戶名稱 || "").toLowerCase()) || searchRegex.test((item.表號 || "").toLowerCase()) || searchRegex.test(item.裝置地址_clean) || searchRegex.test(item.電話1_clean) || searchRegex.test(localNote.toLowerCase());
+            return false;
+        });
+    }
+    rebuildList();
+}
+
+function saveAndSyncData() {
+    if (filteredData.length === 0) return;
+    let row = filteredData[currentIndex];
+    let noteValue = elUserNote.value.trim();
+    let today = new Date();
+    let dateString = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+
+    if (noteValue) {
+        localStorage.setItem("note_" + row.水號, noteValue);
+        localStorage.setItem("notedate_" + row.水號, dateString);
+    } else {
+        localStorage.removeItem("note_" + row.水號); localStorage.removeItem("notedate_" + row.水號);
+    }
+    
+    elLocalSaveStatus.classList.remove('d-none');
+    if (!noteValue) return;
+
+    let formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSfQRS8QEVZsoGEEOB6khphMjrlv1Ctn7zDhrlloy1fRfGSgjQ/formResponse";
+    let formData = new FormData();
+    formData.append("entry.1944815590", row.水號); formData.append("entry.1433820177", noteValue); formData.append("entry.877158159", dateString); 
+    fetch(formUrl, { method: "POST", body: formData, mode: "no-cors" })
+    .then(() => elCloudSyncStatus.classList.remove('d-none'))
+    .catch(() => {});
+}
+
+document.getElementById('searchClear').addEventListener('click', () => { elKeyword.value = ""; doSearch(); elKeyword.focus(); });
+elKeyword.addEventListener('input', doSearch);
+elSearchTarget.addEventListener('change', doSearch);
+document.querySelectorAll('input[name="displayField"]').forEach(radio => radio.addEventListener('change', rebuildList));
+
+document.getElementById('btnPrev').addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderCard(); }});
+document.getElementById('btnNext').addEventListener('click', () => { if (currentIndex < filteredData.length - 1) { currentIndex++; renderCard(); }});
+document.getElementById('btnPhotoPrev').onclick = () => { if (currentPhotoPage > 0) { currentPhotoPage--; updatePhotoUI(); }};
+document.getElementById('btnPhotoNext').onclick = () => { if (currentPhotoPage < Math.ceil(currentPhotosArray.length / 3) - 1) { currentPhotoPage++; updatePhotoUI(); }};
+
+document.getElementById('btnSaveNext').addEventListener('click', () => {
+    saveAndSyncData(); hasUnexportedData = true; 
+    alert("【儲存成功】已暫存於手機中，請記得定期匯出備份！"); 
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+    let csvContent = "\uFEFF水號,用戶名稱,本機新增註記,本機新增日期,歷史備註,照片\r\n";
+    let count = 0;
+    dataset.forEach(item => {
+        let localNote = localStorage.getItem("note_" + item.水號) || "";
+        let localDate = localStorage.getItem("notedate_" + item.水號) || "";
+        let historyNote = item.歷史註記 || ""; if (historyNote === "無歷史彙整註記") historyNote = "";
+        let photoUrls = item.照片 || "";
+        
+        if (localNote.trim() !== "" || historyNote.trim() !== "" || photoUrls.toString().trim() !== "") {
+            csvContent += `"${item.水號}","${item.用戶名稱}","${localNote.replace(/"/g, '""').replace(/\r?\n/g, ' ')}","${localDate}","${historyNote.replace(/"/g, '""').replace(/\r?\n/g, ' ')}","${photoUrls.toString().replace(/"/g, '""').replace(/\r?\n/g, ' ')}"\r\n`;
+            count++;
+        }
+    });
+    
+    if (count === 0) { alert("沒有需要匯出的資料！"); return; }
+    
+    let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    let link = document.createElement("a"); link.href = URL.createObjectURL(blob);
+    link.setAttribute("download", `隨身水籍備份_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    hasUnexportedData = false; 
+});
+
+window.addEventListener('beforeunload', (event) => {
+    if (hasUnexportedData) { event.preventDefault(); event.returnValue = "有未匯出的備份！"; return event.returnValue; }
+});
+</script>
+</body>
+</html>
