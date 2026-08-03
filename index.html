@@ -185,6 +185,11 @@
                 <span id="valStatus" class="badge bg-secondary badge-lg">動態</span>
             </div>
 
+            <!-- 📷 照片按鈕 (移至最上方，有照片才顯示) -->
+            <div id="photoButtonContainer" class="mb-3 d-none">
+                <button id="btnGoToPhoto" class="btn btn-outline-success w-100 py-2 fw-bold" style="font-size: 1.1rem; border-width: 2px;">📷 查看現場照片</button>
+            </div>
+
             <div class="detail-card">
                 <!-- 手機版專用雙欄表格 -->
                 <table class="info-table">
@@ -217,11 +222,6 @@
                     <span id="localSaveStatus" class="badge bg-success d-none">💾 本機已存</span>
                     <span id="cloudSyncStatus" class="badge bg-info text-dark d-none">☁️ 雲端同步</span>
                 </div>
-            </div>
-            
-            <!-- 📷 獨立的照片按鈕 -->
-            <div class="mt-3">
-                <button id="btnGoToPhoto" class="btn btn-outline-success w-100 py-2 fw-bold" style="font-size: 1.1rem;">📷 查看現場照片</button>
             </div>
             
             <div style="height: 40px;"></div>
@@ -503,7 +503,6 @@ document.getElementById('btnProcess').addEventListener('click', async () => {
 // =======================================================
 // 📱 第二部分：手機版查詢系統與 UI 切換邏輯
 // =======================================================
-// 💡 修改點 1：只保留簡訊帳單
 const externalLinksConfig = [
     { name: "💌 點此發送簡訊帳單", url: "https://www.water.gov.tw/SMSBILL/Smsbill" }
 ];
@@ -613,26 +612,26 @@ function updatePhotoUI() {
     let elPhotoEmptyText = document.getElementById('photoEmptyText');
     let elPhotoPageIndicator = document.getElementById('photoPageIndicator');
     let elPhotoPageControls = document.getElementById('photoPageControls');
+    
+    // 按鈕控制
     let btnGoToPhoto = document.getElementById('btnGoToPhoto');
+    let photoButtonContainer = document.getElementById('photoButtonContainer');
 
     if (currentPhotosArray.length === 0) {
+        // 如果沒有照片，隱藏頂部的按鈕容器
+        photoButtonContainer.classList.add('d-none');
+        
         elPhotoListContainer.classList.add('d-none');
         elPhotoPageIndicator.classList.add('d-none');
         elPhotoPageControls.classList.remove('d-flex');
         elPhotoPageControls.classList.add('d-none');
         elPhotoEmptyText.classList.remove('d-none');
-        
-        // 修改照片按鈕狀態為無照片
-        btnGoToPhoto.innerText = "📷 此用戶無照片紀錄";
-        btnGoToPhoto.classList.replace('btn-outline-success', 'btn-outline-secondary');
-        btnGoToPhoto.disabled = true;
         return;
     }
 
-    // 有照片時的狀態
+    // 如果有照片，顯示按鈕並更新文字
+    photoButtonContainer.classList.remove('d-none');
     btnGoToPhoto.innerText = `📷 查看現場照片 (${currentPhotosArray.length} 張)`;
-    btnGoToPhoto.classList.replace('btn-outline-secondary', 'btn-outline-success');
-    btnGoToPhoto.disabled = false;
 
     elPhotoEmptyText.classList.add('d-none');
     elPhotoListContainer.classList.remove('d-none');
@@ -692,7 +691,6 @@ function rebuildList() {
     let searchRegex = new RegExp(regexPattern, "i");
     let renderLimit = Math.min(filteredData.length, 150); 
 
-    // 💡 修改點 3：強制在所有查詢條件下，將「水號」與內容並列顯示
     for (let i = 0; i < renderLimit; i++) {
         let row = filteredData[i];
         let displayText = "";
@@ -708,7 +706,6 @@ function rebuildList() {
         else if (target === 'note') displayText = `${idText} | ✍️ ${localStorage.getItem("note_" + row.水號) || ""}`;
         else if (target === 'all') {
             if (!rawKw) {
-                // 預設無搜尋時的顯示法
                 displayText = allSearchDisplayField === '水號' ? `${idText} | ${nameText}` : 
                               (allSearchDisplayField === '裝置地址' ? `${idText} | 📍 ${row.裝置地址}` : `${idText} | ${nameText}`);
             } else {
