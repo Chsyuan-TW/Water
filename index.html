@@ -148,7 +148,6 @@
         .search-clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8; font-size: 1.5rem; font-weight: bold; line-height: 1; display: none; padding: 5px; }
         .photo-img-box { width: 100%; height: 220px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
 
-
         /* ================================================== */
         /* 系統 2: 汰換表位定位 專屬 CSS */
         /* ================================================== */
@@ -185,8 +184,6 @@
     <!-- ========================================== -->
     <div id="system0" class="system-container active" style="overflow-y: auto; background-color: #f8fafc; padding: 25px 20px;">
         <div style="margin-top: 20px; margin-bottom: 35px;">
-            <h2 class="fw-bold" style="color: var(--primary-blue);">水務隨身系統</h2>
-            <p class="text-muted" style="font-size: 1.1rem;">請選擇您要使用的功能模組</p>
         </div>
         
         <div class="row g-3">
@@ -206,7 +203,7 @@
                 <div class="card h-100 shadow-sm border-0 dashboard-card" onclick="switchTab(2)">
                     <div class="card-body text-center py-4 d-flex flex-column justify-content-center">
                         <div style="font-size: 3rem; margin-bottom: 15px;">📍</div>
-                        <h6 class="fw-bold text-dark mb-1">表位定位導航</h6>
+                        <h6 class="fw-bold text-dark mb-1">汰換表位定位</h6>
                         <small class="text-muted" style="font-size: 0.75rem;">讀取雲端自動定位</small>
                     </div>
                 </div>
@@ -408,7 +405,7 @@
 
         <!-- 列表頁 -->
         <div id="sys2_listPage" class="sys2-page active">
-            <div id="sys2_listView" class="sys2-no-data">請在上方輸入表號進行搜尋...</div>
+            <div id="sys2_listView" class="sys2-no-data">正在讀取並解析資料，請稍候...</div>
         </div>
 
         <!-- 詳細內頁 -->
@@ -478,7 +475,6 @@
         }
     }
 
-
     // ==========================================
     // 系統 1 邏輯 (水籍資料查詢)
     // ==========================================
@@ -519,11 +515,12 @@
 
     function parseCSV(text) {
         if (!text) return [];
-        text = text.replace(/^[﻿​ ]+/, '');
-        let firstLine = text.split(/\r?\n/)[0];
+        text = text.replace(/^[﻿￾​ ]+/, '');
+        let firstLine = text.split(/?
+/)[0];
         let delimiter = ',';
         if (firstLine.includes(';')) delimiter = ';';
-        else if (firstLine.includes('\t')) delimiter = '\t';
+        else if (firstLine.includes('	')) delimiter = '	';
         
         let lines = []; let row = [""]; let inQuotes = false;
         for (let i = 0; i < text.length; i++) {
@@ -533,8 +530,10 @@
                 else { inQuotes = !inQuotes; }
             } else if (c === delimiter && !inQuotes) {
                 row.push('');
-            } else if ((c === '\r' || c === '\n') && !inQuotes) {
-                if (c === '\r' && next === '\n') { i++; }
+            } else if ((c === '' || c === '
+') && !inQuotes) {
+                if (c === '' && next === '
+') { i++; }
                 lines.push(row.map(cell => cell.trim())); row = [''];
             } else {
                 row[row.length - 1] += c;
@@ -598,7 +597,7 @@
                 let compRows = parseCSV(compText);
                 sys1_logDebug(`📁 主表剖析完成: ${compRows.length - 1} 筆。`);
                 
-                let compHeader = compRows[0].map(h => h.trim().replace(/[﻿​ ]/g, ''));
+                let compHeader = compRows[0].map(h => h.trim().replace(/[﻿￾​ ]/g, ''));
                 let idxId = compHeader.findIndex(h => h.includes("水號"));
                 let idxWork = compHeader.findIndex(h => h.includes("工作區"));
                 let idxSize = compHeader.findIndex(h => h.includes("口徑"));
@@ -1020,44 +1019,77 @@
 
     window.addEventListener('DOMContentLoaded', () => {
         const csvFilePath = 'ReplaceData.csv';
-        Papa.parse(csvFilePath, {
-            download: true,
-            header: false,
-            complete: function(results) {
-                const data = results.data;
-                sys2_globalRecords = [];
 
-                for (let i = 0; i < data.length; i++) {
-                    const row = data[i];
-                    if (row.length >= 4) {
-                        const waterId = row[0] ? row[0].trim() : '';
-                        const meterId = row[1] ? row[1].trim() : '';
-                        const address = row[2] ? row[2].trim() : '';
-                        const gpsString = row[3] ? row[3].trim() : '';
-
-                        if (waterId || meterId) {
-                            let lat = ''; let lng = '';
-                            if (gpsString) {
-                                const lonMatch = gpsString.match(/經度:([0-9.]+)/);
-                                const latMatch = gpsString.match(/緯度:([0-9.]+)/);
-                                if (lonMatch && lonMatch[1]) lng = lonMatch[1];
-                                if (latMatch && latMatch[1]) lat = latMatch[1];
-                            }
-                            sys2_globalRecords.push({ "水號": waterId, "舊表號碼": meterId, "地址": address, "經度": lng, "緯度": lat });
-                        }
-                    }
+        // 為了避免中文亂碼，我們使用 fetch 搭配 TextDecoder 自動處理編碼
+        fetch(csvFilePath)
+            .then(response => {
+                if (!response.ok) throw new Error('無法讀取檔案');
+                return response.arrayBuffer();
+            })
+            .then(buffer => {
+                let bytes = new Uint8Array(buffer);
+                let isUtf8 = true; let i = 0;
+                while (i < bytes.length) {
+                    if (bytes[i] <= 0x7F) { i += 1; }
+                    else if (bytes[i] >= 0xC2 && bytes[i] <= 0xDF) {
+                        if (i + 1 < bytes.length && bytes[i+1] >= 0x80 && bytes[i+1] <= 0xBF) { i += 2; }
+                        else { isUtf8 = false; break; }
+                    } else if (bytes[i] >= 0xE0 && bytes[i] <= 0xEF) {
+                        if (i + 2 < bytes.length && bytes[i+1] >= 0x80 && bytes[i+1] <= 0xBF && bytes[i+2] >= 0x80 && bytes[i+2] <= 0xBF) { i += 3; }
+                        else { isUtf8 = false; break; }
+                    } else { isUtf8 = false; break; }
                 }
                 
-                document.getElementById('sys2_recordCount').innerText = sys2_globalRecords.length;
-                if(sys2_globalRecords.length === 0){
-                     document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">❌ 無法讀取資料，請確認 ReplaceData.csv</div>';
-                }
-            },
-            error: function(err) {
-                console.error("CSV error:", err);
-                document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">❌ 讀取 ReplaceData.csv 發生錯誤</div>';
-            }
-        });
+                let decoder = new TextDecoder(isUtf8 ? 'utf-8' : 'big5');
+                let csvText = decoder.decode(bytes);
+                
+                Papa.parse(csvText, {
+                    header: false,
+                    complete: function(results) {
+                        const data = results.data;
+                        sys2_globalRecords = [];
+
+                        for (let i = 0; i < data.length; i++) {
+                            const row = data[i];
+                            if (row.length >= 4) {
+                                const waterId = row[0] ? row[0].trim() : '';
+                                const meterId = row[1] ? row[1].trim() : '';
+                                const address = row[2] ? row[2].trim() : '';
+                                const gpsString = row[3] ? row[3].trim() : '';
+
+                                if (waterId || meterId) {
+                                    let lat = ''; let lng = '';
+                                    if (gpsString) {
+                                        // 嚴格按照使用者指示："經度:"後方、"緯度:"字樣前方為經度；"緯度:"字樣後方為緯度
+                                        const lonIdx = gpsString.indexOf("經度:");
+                                        const latIdx = gpsString.indexOf("緯度:");
+                                        if (lonIdx !== -1 && latIdx !== -1 && latIdx > lonIdx) {
+                                            lng = gpsString.substring(lonIdx + 3, latIdx).trim();
+                                            lat = gpsString.substring(latIdx + 3).trim();
+                                        }
+                                    }
+                                    sys2_globalRecords.push({ "水號": waterId, "舊表號碼": meterId, "地址": address, "經度": lng, "緯度": lat });
+                                }
+                            }
+                        }
+                        
+                        document.getElementById('sys2_recordCount').innerText = sys2_globalRecords.length;
+                        if(sys2_globalRecords.length === 0){
+                             document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">❌ 檔案無有效資料</div>';
+                        } else {
+                             document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">請在上方輸入表號進行搜尋...</div>';
+                        }
+                    },
+                    error: function(err) {
+                        console.error("CSV error:", err);
+                        document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">❌ 讀取 ReplaceData.csv 發生錯誤</div>';
+                    }
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('sys2_listView').innerHTML = '<div class="sys2-no-data">❌ 找不到 ReplaceData.csv</div>';
+            });
     });
 
     function sys2_handleSearch() {
