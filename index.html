@@ -37,13 +37,13 @@
             align-items: center;
             z-index: 1000;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-            padding-bottom: env(safe-area-inset-bottom); /* 適應 iPhone 底部橫條 */
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         .nav-item {
             flex: 1;
             text-align: center;
-            color: #94a3b8; /* 預設為灰色 */
+            color: #94a3b8; 
             font-size: 0.85rem;
             font-weight: bold;
             display: flex;
@@ -56,31 +56,25 @@
             transition: color 0.2s;
         }
 
-        .nav-item.active {
-            color: var(--primary-blue);
-        }
+        .nav-item.active { color: var(--primary-blue); }
 
         .nav-icon {
             font-size: 1.4rem;
             margin-bottom: 2px;
-            filter: grayscale(100%) opacity(0.6); /* 預設圖示變灰 */
+            filter: grayscale(100%) opacity(0.6); 
             transition: filter 0.2s;
         }
         
-        .nav-item.active .nav-icon {
-            filter: grayscale(0%) opacity(1); /* 啟用時圖示恢復色彩 */
-        }
+        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); }
 
-        /* 📱 系統容器 (扣除底部導覽列的高度) */
+        /* 📱 系統容器 */
         .system-container {
             width: 100vw;
             height: calc(100vh - 60px - env(safe-area-inset-bottom));
             position: relative;
             display: none;
         }
-        .system-container.active {
-            display: block;
-        }
+        .system-container.active { display: block; }
 
         /* ================================================== */
         /* 系統 0: 首頁儀表板 專屬 CSS */
@@ -148,7 +142,6 @@
         .search-clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8; font-size: 1.5rem; font-weight: bold; line-height: 1; display: none; padding: 5px; }
         .photo-img-box { width: 100%; height: 220px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
 
-
         /* ================================================== */
         /* 系統 2: 汰換表位定位 專屬 CSS */
         /* ================================================== */
@@ -176,6 +169,291 @@
         .sys2-nav-button { display: flex; align-items: center; justify-content: center; width: 100%; padding: 15px; margin-top: 10px; background-color: var(--nav-green); color: white; text-decoration: none; font-size: 18px; font-weight: bold; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); box-sizing: border-box; }
         .sys2-no-gps { margin-top: 10px; padding: 12px; background-color: #FDF2F2; border: 2px solid var(--danger-red); color: var(--danger-red); font-size: 18px; font-weight: bold; text-align: center; border-radius: 10px; }
 
+
+        /* ================================================== */
+        /* 系統 3: 水表倉庫盤點 專屬 CSS */
+        /* ================================================== */
+        #sys3_appContainer {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background-color: var(--bg-color);
+            padding: 10px;
+        }
+
+        .sys3-header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px 8px;
+            background: linear-gradient(135deg, var(--primary-blue), #2980b9);
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sys3-header h1 {
+            font-size: 20px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .sys3-header p {
+            font-size: 13px;
+            margin-bottom: 0;
+            opacity: 0.95;
+        }
+
+        .sys3-panel-card {
+            background: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #bdc3c7;
+            margin-bottom: 10px;
+        }
+
+        .sys3-upload-section {
+            border: 2px dashed #bdc3c7;
+            text-align: center;
+            cursor: pointer;
+            padding: 15px;
+        }
+
+        .sys3-file-input-label {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #2980b9;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        #sys3-csv-file { display: none; }
+        
+        .sys3-file-info { font-size: 12px; color: #7f8c8d; }
+
+        .sys3-tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #bdc3c7;
+            margin-bottom: 10px;
+            gap: 2px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .sys3-tab-btn {
+            padding: 8px 12px;
+            border: none;
+            background: none;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #7f8c8d;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            white-space: nowrap;
+        }
+
+        .sys3-tab-btn.active {
+            color: #2980b9;
+            border-bottom-color: #2980b9;
+        }
+
+        .sys3-control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sys3-control-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sys3-control-item label {
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .sys3-control-item select {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            background-color: white;
+            font-size: 15px;
+        }
+
+        .sys3-results-section {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+
+        .sys3-results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 4px;
+        }
+
+        .sys3-results-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .sys3-stats-badge {
+            background-color: #ebf5fb;
+            color: var(--primary-blue);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sys3-table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .sys3-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .sys3-table th {
+            background-color: var(--primary-blue);
+            color: white;
+            font-weight: bold;
+            padding: 10px 8px;
+            font-size: 14px;
+            white-space: nowrap;
+            text-align: right;
+            border: 1px solid #bdc3c7;
+        }
+
+        .sys3-table tbody tr td:first-child {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a5276;
+            white-space: nowrap;
+            background-color: #f8fafc;
+            text-align: left;
+        }
+
+        .sys3-table td {
+            padding: 10px 8px;
+            border: 1px solid #bdc3c7;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .sys3-diagonal-header {
+            position: relative;
+            background: linear-gradient(to top right, rgba(255,255,255,0) 49%, rgba(189,195,199,0.8) 50%, rgba(255,255,255,0) 51%) !important;
+            background-color: var(--primary-blue) !important;
+            min-width: 120px;
+            height: 48px;
+            padding: 0 !important;
+        }
+
+        .sys3-diagonal-header .sys3-top-right {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 12px;
+            color: white;
+        }
+
+        .sys3-diagonal-header .sys3-bottom-left {
+            position: absolute;
+            bottom: 4px;
+            left: 6px;
+            font-size: 12px;
+            color: white;
+        }
+
+        .sys3-clickable-link {
+            color: #2980b9;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 4px;
+            display: inline-block;
+        }
+
+        .sys3-detail-view {
+            display: none;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #bdc3c7;
+            margin-bottom: 20px;
+        }
+
+        .sys3-btn-back {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .sys3-meter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sys3-meter-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .sys3-meter-sub-info {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sys3-alert {
+            padding: 12px;
+            background-color: #fcf8e3;
+            border: 1px solid #faebcc;
+            color: #8a6d3b;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -210,13 +488,13 @@
                 </div>
             </div>
 
-            <!-- 未來擴充功能 1 -->
+            <!-- 功能 3: 水表倉庫盤點 -->
             <div class="col-6">
-                <div class="card h-100 shadow-sm border-0" style="border-radius: 16px; opacity: 0.5; cursor: not-allowed;">
+                <div class="card h-100 shadow-sm border-0 dashboard-card" onclick="switchTab(3)">
                     <div class="card-body text-center py-4 d-flex flex-column justify-content-center">
-                        <div style="font-size: 3rem; margin-bottom: 15px; filter: grayscale(100%);">🛠️</div>
-                        <h6 class="fw-bold text-dark mb-1">未定擴充功能</h6>
-                        <small class="text-muted" style="font-size: 0.75rem;">(規劃中)</small>
+                        <div style="font-size: 3rem; margin-bottom: 15px;">📦</div>
+                        <h6 class="fw-bold text-dark mb-1">水表倉庫盤點</h6>
+                        <small class="text-muted" style="font-size: 0.75rem;">匯入 5-6-3 分析庫存</small>
                     </div>
                 </div>
             </div>
@@ -440,6 +718,70 @@
 
 
     <!-- ========================================== -->
+    <!-- 系統 3：水表倉庫盤點 -->
+    <!-- ========================================== -->
+    <div id="system3" class="system-container">
+        <div id="sys3_appContainer">
+            <div class="sys3-header">
+                <h1>📦 水表庫存分析</h1>
+                <p>請匯入５－６－３資料</p>
+            </div>
+
+            <div class="sys3-panel-card sys3-upload-section">
+                <div>
+                    <label for="sys3-csv-file" class="sys3-file-input-label">手動選擇 / 匯入 CSV 檔案</label>
+                    <input type="file" id="sys3-csv-file" accept=".csv">
+                    <div class="sys3-file-info" id="sys3-file-info">未選擇檔案...</div>
+                </div>
+            </div>
+
+            <div class="sys3-panel-card" id="sys3-control-panel" style="display: none;">
+                <div class="sys3-tab-buttons">
+                    <button class="sys3-tab-btn active" id="sys3-tab-category" onclick="sys3_switchFilterMode('category')">依「類別」</button>
+                    <button class="sys3-tab-btn" id="sys3-tab-remark" onclick="sys3_switchFilterMode('remark')">依「備註」</button>
+                    <button class="sys3-tab-btn" id="sys3-tab-storage" onclick="sys3_switchFilterMode('storage')">存放位置</button>
+                </div>
+                
+                <div class="sys3-control-group">
+                    <div class="sys3-control-item" id="sys3-filter-select-container">
+                        <label id="sys3-filter-label" for="sys3-filter-select">篩選類別：</label>
+                        <select id="sys3-filter-select" onchange="sys3_renderAnalysisTable()">
+                            <option value="">請匯入檔案...</option>
+                        </select>
+                    </div>
+                    <div class="sys3-control-item" id="sys3-year-mode-container">
+                        <label for="sys3-year-mode-select">分析模式：</label>
+                        <select id="sys3-year-mode-select" onchange="sys3_renderAnalysisTable()">
+                            <option value="meterYear" selected>表號代表年份 (A欄前三碼)</option>
+                            <option value="expiryYear">有效期限年份 (F欄)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sys3-dashboard" style="display: none;">
+                <div class="sys3-results-section" id="sys3-main-table-view">
+                    <div class="sys3-results-header">
+                        <div class="sys3-results-title" id="sys3-table-title">統計結果</div>
+                        <div class="sys3-stats-badge" id="sys3-total-count-badge">0 顆</div>
+                    </div>
+                    <div class="sys3-table-responsive" id="sys3-table-wrapper"></div>
+                    <div style="font-size:12px; color:#e74c3c; margin-top:8px; text-align:right; font-weight:bold;" id="sys3-split-hint-msg"></div>
+                </div>
+
+                <div class="sys3-detail-view" id="sys3-detail-view">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <button class="sys3-btn-back" onclick="sys3_closeDetailView()">← 回統計表</button>
+                        <div class="sys3-stats-badge" id="sys3-detail-count-badge">共 0 顆</div>
+                    </div>
+                    <div id="sys3-detail-content-wrapper"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
     <!-- 底部導覽列 -->
     <!-- ========================================== -->
     <div class="bottom-nav">
@@ -454,6 +796,10 @@
         <a href="#" class="nav-item" id="tab2" onclick="switchTab(2)">
             <span class="nav-icon">📍</span>
             <span>表位定位</span>
+        </a>
+        <a href="#" class="nav-item" id="tab3" onclick="switchTab(3)">
+            <span class="nav-icon">📦</span>
+            <span>水表倉庫</span>
         </a>
     </div>
 
@@ -470,9 +816,11 @@
         document.getElementById('tab' + tabIndex).classList.add('active');
         document.getElementById('system' + tabIndex).classList.add('active');
         
-        // 切換到定位系統時，確保重新載入一下畫面高度
+        // 切換系統時，確保重置滾動條
         if(tabIndex === 2 || tabIndex === 0) {
             window.scrollTo(0, 0);
+        } else if (tabIndex === 3) {
+            document.getElementById('sys3_appContainer').scrollTo(0,0);
         }
     }
 
@@ -701,7 +1049,8 @@
 
             } catch (error) {
                 statusBox.className = "status-box mt-3 text-center status-loading";
-                statusBox.style.backgroundColor = "#fee2e2"; statusBox.style.color = "#b91c1c";
+                statusBox.style.backgroundColor = "#fee2e2";
+                statusBox.style.color = "#b91c1c";
                 statusBox.innerHTML = `❌ 失敗：${error.message}`;
             }
         }, 100);
@@ -1019,7 +1368,6 @@
     window.addEventListener('DOMContentLoaded', () => {
         const csvFilePath = 'ReplaceData.csv';
 
-        // 為了避免中文亂碼，我們使用 fetch 搭配 TextDecoder 自動處理編碼
         fetch(csvFilePath)
             .then(response => {
                 if (!response.ok) throw new Error('無法讀取檔案');
@@ -1059,7 +1407,6 @@
                                 if (waterId || meterId) {
                                     let lat = ''; let lng = '';
                                     if (gpsString) {
-                                        // 嚴格按照使用者指示："經度:"後方、"緯度:"字樣前方為經度；"緯度:"字樣後方為緯度
                                         const lonIdx = gpsString.indexOf("經度:");
                                         const latIdx = gpsString.indexOf("緯度:");
                                         if (lonIdx !== -1 && latIdx !== -1 && latIdx > lonIdx) {
@@ -1165,6 +1512,412 @@
         document.querySelectorAll('.sys2-page').forEach(p => p.classList.remove('active'));
         document.getElementById(pageId).classList.add('active');
         document.getElementById('system2').scrollTo(0,0);
+    }
+
+    // ==========================================
+    // 系統 3 邏輯 (水表倉庫盤點)
+    // ==========================================
+    const sys3_CALIBER_MAP = {
+        'A': '13', 'B': '20', 'C': '25', 'D': '40', 'E': '50',
+        'F': '75', 'G': '100', 'H': '150', 'I': '200', 'J': '250', 'K': '300'
+    };
+
+    let sys3_parsedRows = [];
+    let sys3_categories = new Set();
+    let sys3_remarks = new Set();
+    let sys3_currentMode = 'category'; 
+    let sys3_detailDataStore = {};
+
+    function sys3_isGarbled(str) {
+        return /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(str);
+    }
+
+    document.getElementById('sys3-csv-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        document.getElementById('sys3-file-info').textContent = "已載入：" + file.name;
+        
+        const big5Reader = new FileReader();
+        big5Reader.onload = function(evt) {
+            const text = evt.target.result;
+            if (sys3_isGarbled(text)) {
+                const utf8Reader = new FileReader();
+                utf8Reader.onload = (uEvt) => sys3_processCSV(utf8Reader.result);
+                utf8Reader.readAsText(file, 'UTF-8');
+            } else {
+                sys3_processCSV(text);
+            }
+        };
+        big5Reader.readAsText(file, 'Big5');
+    });
+
+    function sys3_processCSV(text) {
+        const lines = text.split(/\r?\n/);
+        if (lines.length < 3) {
+            alert('檔案列數不足（標題應位於第三列）');
+            return;
+        }
+
+        const headers = sys3_parseCSVLine(lines[2]).map(h => h.trim());
+        
+        let meterNoIdx = headers.findIndex(h => h.includes("表"));
+        let expiryIdx = headers.findIndex(h => h.includes("期限") || h.includes("有效"));
+        let categoryIdx = headers.findIndex(h => h.includes("類"));
+        let remarkIdx = headers.findIndex(h => h.includes("備註") || h.includes("註"));
+
+        if (meterNoIdx === -1) meterNoIdx = 0;
+        if (expiryIdx === -1) expiryIdx = 5;
+        if (categoryIdx === -1) categoryIdx = 6;
+        if (remarkIdx === -1) remarkIdx = 9;
+
+        sys3_parsedRows = [];
+        sys3_categories.clear();
+        sys3_remarks.clear();
+
+        for (let i = 3; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            const cells = sys3_parseCSVLine(lines[i]);
+            
+            const meterNo = cells[meterNoIdx]?.trim() || ''; 
+            const expiry = cells[expiryIdx]?.trim() || '';  
+            const category = cells[categoryIdx]?.trim() || '未分類'; 
+            const remark = cells[remarkIdx]?.trim() || '無備註';   
+
+            const meterMatch = meterNo.match(/^\d{3}-([A-K])-\d{6}$/i) || meterNo.match(/-([A-K])-/i);
+            if (!meterMatch) continue;
+
+            let caliber = sys3_CALIBER_MAP[meterMatch[1].toUpperCase()] || '未知';
+            let expiryYear = expiry.length >= 3 && /^\d{3}$/.test(expiry.substring(0, 3)) ? expiry.substring(0, 3) + ' 年' : '未知年份';
+            let meterYear = '未知年份';
+            let serialNum = 0;
+
+            if (meterNo.length >= 3) {
+                const parts = meterNo.split('-');
+                if (parts[0] && /^\d{3}$/.test(parts[0].trim())) meterYear = parts[0].trim() + ' 年';
+                if (parts[2]) {
+                    const num = parseInt(parts[2].trim(), 10);
+                    if (!isNaN(num)) serialNum = num;
+                }
+            }
+
+            sys3_parsedRows.push({ meterNo, expiry, expiryYear, meterYear, serialNum, category, remark, caliber });
+            if (category) sys3_categories.add(category);
+            if (remark) sys3_remarks.add(remark);
+        }
+
+        document.getElementById('sys3-dashboard').style.display = 'block';
+        document.getElementById('sys3-control-panel').style.display = 'block';
+        sys3_closeDetailView();
+        sys3_switchFilterMode(sys3_currentMode);
+    }
+
+    function sys3_parseCSVLine(line) {
+        const result = [];
+        let current = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"') inQuotes = !inQuotes;
+            else if (char === ',' && !inQuotes) { result.push(current); current = ''; }
+            else current += char;
+        }
+        result.push(current);
+        return result;
+    }
+
+    function sys3_switchFilterMode(mode) {
+        sys3_currentMode = mode;
+        sys3_closeDetailView();
+        
+        const buttons = document.querySelectorAll('.sys3-tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        const filterContainer = document.getElementById('sys3-filter-select-container');
+        const yearModeContainer = document.getElementById('sys3-year-mode-container');
+        const select = document.getElementById('sys3-filter-select');
+
+        if (mode === 'category') {
+            document.getElementById('sys3-tab-category').classList.add('active');
+            document.getElementById('sys3-filter-label').textContent = '類別：';
+            filterContainer.style.display = 'flex';
+            yearModeContainer.style.display = 'flex';
+
+            select.innerHTML = '';
+            const sortedList = Array.from(sys3_categories).sort();
+            const allOption = document.createElement('option');
+            allOption.value = '_ALL_';
+            allOption.textContent = "— 統計全部 —";
+            select.appendChild(allOption);
+
+            sortedList.forEach(item => {
+                if (!item.trim()) return;
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                select.appendChild(option);
+            });
+
+        } else if (mode === 'remark') {
+            document.getElementById('sys3-tab-remark').classList.add('active');
+            document.getElementById('sys3-filter-label').textContent = '備註：';
+            filterContainer.style.display = 'flex';
+            yearModeContainer.style.display = 'flex';
+
+            select.innerHTML = '';
+            const sortedList = Array.from(sys3_remarks).sort();
+            const allOption = document.createElement('option');
+            allOption.value = '_ALL_';
+            allOption.textContent = "— 統計全部 —";
+            select.appendChild(allOption);
+
+            sortedList.forEach(item => {
+                if (!item.trim()) return;
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                select.appendChild(option);
+            });
+
+        } else if (mode === 'storage') {
+            document.getElementById('sys3-tab-storage').classList.add('active');
+            document.getElementById('sys3-filter-label').textContent = '存放：';
+            filterContainer.style.display = 'flex';
+            yearModeContainer.style.display = 'none';
+
+            select.innerHTML = '';
+            const usableOpt = document.createElement('option');
+            usableOpt.value = '堪用表';
+            usableOpt.textContent = '堪用表(扣賠表)';
+            select.appendChild(usableOpt);
+
+            const repairOpt = document.createElement('option');
+            repairOpt.value = '待修表';
+            repairOpt.textContent = '待修表(扣送檢)';
+            select.appendChild(repairOpt);
+        }
+
+        sys3_renderAnalysisTable();
+    }
+
+    function sys3_makeLink(storeKey, normalRows, lostRows, filterType) {
+        let targetRows = filterType === 'all' ? normalRows.concat(lostRows) : (filterType === 'normal' ? normalRows : lostRows);
+        if (targetRows.length === 0) return '-';
+        const key = `${storeKey}_${filterType}`;
+        sys3_detailDataStore[key] = targetRows;
+        return `<span class="sys3-clickable-link" onclick="sys3_openDetailView('${key}')">${targetRows.length}</span>`;
+    }
+
+    function sys3_formatCellDisplayWithLink(storeKey, normalRows, lostRows, useFormatMode) {
+        if (normalRows.length === 0 && lostRows.length === 0) return '-';
+        if (useFormatMode) {
+            if (lostRows.length > 0) {
+                return `${sys3_makeLink(storeKey, normalRows, lostRows, 'normal')}+${sys3_makeLink(storeKey, normalRows, lostRows, 'lost')}`;
+            }
+            return sys3_makeLink(storeKey, normalRows, lostRows, 'normal');
+        }
+        return sys3_makeLink(storeKey, normalRows, lostRows, 'all');
+    }
+
+    function sys3_renderAnalysisTable() {
+        if (sys3_currentMode === 'storage') { sys3_renderStorageTable(); return; }
+
+        const select = document.getElementById('sys3-filter-select');
+        const selectedValue = select.value;
+        if (!selectedValue) return;
+
+        sys3_detailDataStore = {};
+        const yearField = document.getElementById('sys3-year-mode-select').value; 
+        const isAllMode = (selectedValue === '_ALL_');
+        const isRepairMode = (selectedValue && selectedValue.includes('待修表'));
+        
+        const hintMsg = document.getElementById('sys3-split-hint-msg');
+        if (isAllMode) hintMsg.textContent = "※ 格式「一般可用 + 遺失」（排除待報銷、待修）";
+        else if (isRepairMode) hintMsg.textContent = "※ 格式「一般待修 + 檢校」";
+        else hintMsg.textContent = "";
+
+        let filteredRows = isAllMode ? 
+            sys3_parsedRows.filter(r => r.category && !r.category.includes('待報銷') && !r.category.includes('待修表')) :
+            sys3_parsedRows.filter(r => (sys3_currentMode === 'category') ? (r.category === selectedValue) : (r.remark === selectedValue));
+
+        const sortedYears = Array.from(new Set(filteredRows.map(r => r[yearField]))).sort();
+        const standardCalibers = Object.values(sys3_CALIBER_MAP);
+        if (filteredRows.some(r => r.caliber === '未知')) standardCalibers.push('未知');
+
+        const counts = {};
+        standardCalibers.forEach(cal => {
+            counts[cal] = {};
+            sortedYears.forEach(yr => counts[cal][yr] = { normal: [], lost: [] });
+        });
+
+        let totalCount = 0;
+        filteredRows.forEach(row => {
+            const yr = row[yearField];
+            if (counts[row.caliber] && counts[row.caliber][yr]) {
+                if (isAllMode && row.remark && row.remark.includes('遺失')) counts[row.caliber][yr].lost.push(row);
+                else if (isRepairMode && row.remark && row.remark.includes('檢校')) counts[row.caliber][yr].lost.push(row);
+                else counts[row.caliber][yr].normal.push(row);
+                totalCount++;
+            }
+        });
+
+        document.getElementById('sys3-total-count-badge').textContent = totalCount + " 顆";
+        document.getElementById('sys3-table-title').textContent = (selectedValue === '_ALL_' ? '全部資料' : selectedValue);
+
+        if (filteredRows.length === 0) {
+            document.getElementById('sys3-table-wrapper').innerHTML = '<div class="sys3-alert">無符合資料</div>';
+            return;
+        }
+
+        const triggerFormat = (isAllMode || isRepairMode);
+        let tableHtml = `<table class="sys3-table"><thead><tr><th class="sys3-diagonal-header"><span class="sys3-top-right">年份</span><span class="sys3-bottom-left">口徑</span></th>`;
+        sortedYears.forEach(y => tableHtml += `<th>${y}</th>`);
+        tableHtml += `<th>合計</th></tr></thead><tbody>`;
+
+        const columnTotals = {};
+        sortedYears.forEach(yr => columnTotals[yr] = { normal: [], lost: [] });
+        let grandNormal = [], grandLost = [];
+
+        standardCalibers.forEach(caliber => {
+            let rowNormal = [], rowLost = [];
+            sortedYears.forEach(y => {
+                rowNormal = rowNormal.concat(counts[caliber][y].normal);
+                rowLost = rowLost.concat(counts[caliber][y].lost);
+            });
+            if (rowNormal.length === 0 && rowLost.length === 0) return;
+
+            let rowHtml = `<tr><td>${caliber}</td>`;
+            sortedYears.forEach(y => {
+                const cell = counts[caliber][y];
+                columnTotals[y].normal = columnTotals[y].normal.concat(cell.normal);
+                columnTotals[y].lost = columnTotals[y].lost.concat(cell.lost);
+                rowHtml += `<td>${sys3_formatCellDisplayWithLink(`c_${caliber}_${y}`, cell.normal, cell.lost, triggerFormat)}</td>`;
+            });
+            rowHtml += `<td><strong>${sys3_formatCellDisplayWithLink(`r_${caliber}`, rowNormal, rowLost, triggerFormat)}</strong></td></tr>`;
+            tableHtml += rowHtml;
+            grandNormal = grandNormal.concat(rowNormal);
+            grandLost = grandLost.concat(rowLost);
+        });
+
+        tableHtml += `<tr style="background-color:#eaeded; font-weight:bold;"><td>總計</td>`;
+        sortedYears.forEach(y => tableHtml += `<td>${sys3_formatCellDisplayWithLink(`col_${y}`, columnTotals[y].normal, columnTotals[y].lost, triggerFormat)}</td>`);
+        tableHtml += `<td>${sys3_formatCellDisplayWithLink(`grand`, grandNormal, grandLost, triggerFormat)}</td></tr></tbody></table>`;
+
+        document.getElementById('sys3-table-wrapper').innerHTML = tableHtml;
+    }
+
+    function sys3_renderStorageTable() {
+        sys3_detailDataStore = {};
+        const select = document.getElementById('sys3-filter-select');
+        const storageType = select.value || '堪用表';
+
+        const hintMsg = document.getElementById('sys3-split-hint-msg');
+
+        let filteredRows = [];
+        if (storageType === '堪用表') {
+            hintMsg.textContent = "※ 【堪用表 (扣賠表)】已排除待報銷、待修表，並扣除備註『遺失』";
+            filteredRows = sys3_parsedRows.filter(row => {
+                const isNotScrapOrRepair = row.category && !row.category.includes('待報銷') && !row.category.includes('待修表');
+                const isNotLost = !row.remark || !row.remark.includes('遺失');
+                return isNotScrapOrRepair && isNotLost;
+            });
+        } else {
+            hintMsg.textContent = "※ 【待修表 (扣送檢)】僅分析類別『待修表』，並扣除備註『檢校』";
+            filteredRows = sys3_parsedRows.filter(row => {
+                const isRepairCategory = row.category && row.category.includes('待修表');
+                const isNotCalib = !row.remark || !row.remark.includes('檢校');
+                return isRepairCategory && isNotCalib;
+            });
+        }
+
+        const sortedExpiryYears = Array.from(new Set(filteredRows.map(r => r.expiryYear))).sort();
+        const rowKeysSet = new Set(filteredRows.map(r => `${r.caliber}__${r.meterYear}`));
+
+        const standardCalibers = Object.values(sys3_CALIBER_MAP);
+        const sortedRowKeys = Array.from(rowKeysSet).sort((a, b) => {
+            const [calA, yrA] = a.split('__'), [calB, yrB] = b.split('__');
+            let idxA = standardCalibers.indexOf(calA), idxB = standardCalibers.indexOf(calB);
+            if (idxA !== idxB) return idxA - idxB;
+            return yrA.localeCompare(yrB);
+        });
+
+        const counts = {};
+        sortedRowKeys.forEach(rk => { counts[rk] = {}; sortedExpiryYears.forEach(ey => counts[rk][ey] = []); });
+
+        let totalCount = 0;
+        filteredRows.forEach(r => {
+            const rk = `${r.caliber}__${r.meterYear}`;
+            if (counts[rk] && counts[rk][r.expiryYear]) { counts[rk][r.expiryYear].push(r); totalCount++; }
+        });
+
+        document.getElementById('sys3-total-count-badge').textContent = totalCount + " 顆";
+        document.getElementById('sys3-table-title').textContent = `存放位置 (${storageType === '堪用表' ? '堪用-扣賠' : '待修-扣送檢'})`;
+
+        if (filteredRows.length === 0) {
+            document.getElementById('sys3-table-wrapper').innerHTML = '<div class="sys3-alert">無符合資料</div>';
+            return;
+        }
+
+        let tableHtml = `<table class="sys3-table"><thead><tr><th class="sys3-diagonal-header"><span class="sys3-top-right">有效年</span><span class="sys3-bottom-left">口徑(出廠)</span></th>`;
+        sortedExpiryYears.forEach(ey => tableHtml += `<th>${ey}</th>`);
+        tableHtml += `<th>合計</th></tr></thead><tbody>`;
+
+        const columnTotals = {};
+        sortedExpiryYears.forEach(ey => columnTotals[ey] = []);
+        let grandTotal = [];
+
+        sortedRowKeys.forEach(rk => {
+            const [caliber, meterYr] = rk.split('__');
+            let rowRows = [];
+            sortedExpiryYears.forEach(ey => rowRows = rowRows.concat(counts[rk][ey]));
+            if (rowRows.length === 0) return;
+
+            let rowHtml = `<tr><td>${caliber} <span style="font-size:12px; color:#7f8c8d;">(${meterYr})</span></td>`;
+            sortedExpiryYears.forEach(ey => {
+                const cell = counts[rk][ey];
+                columnTotals[ey] = columnTotals[ey].concat(cell);
+                rowHtml += `<td>${sys3_makeLink(`st_${rk}_${ey}`, cell, [], 'all')}</td>`;
+            });
+            rowHtml += `<td><strong>${sys3_makeLink(`st_row_${rk}`, rowRows, [], 'all')}</strong></td></tr>`;
+            tableHtml += rowHtml;
+            grandTotal = grandTotal.concat(rowRows);
+        });
+
+        tableHtml += `<tr style="background-color:#eaeded; font-weight:bold;"><td>總計</td>`;
+        sortedExpiryYears.forEach(ey => tableHtml += `<td>${sys3_makeLink(`st_col_${ey}`, columnTotals[ey], [], 'all')}</td>`);
+        tableHtml += `<td>${sys3_makeLink(`st_grand`, grandTotal, [], 'all')}</td></tr></tbody></table>`;
+
+        document.getElementById('sys3-table-wrapper').innerHTML = tableHtml;
+    }
+
+    function sys3_openDetailView(dataKey) {
+        const rows = sys3_detailDataStore[dataKey];
+        if (!rows || rows.length === 0) return;
+
+        const sortedRows = [...rows].sort((a, b) => a.serialNum !== b.serialNum ? a.serialNum - b.serialNum : a.meterNo.localeCompare(b.meterNo));
+
+        document.getElementById('sys3-main-table-view').style.display = 'none';
+        document.getElementById('sys3-detail-view').style.display = 'block';
+        document.getElementById('sys3-detail-count-badge').textContent = `共 ${sortedRows.length} 顆`;
+
+        let gridHtml = `<div class="sys3-meter-grid">`;
+        sortedRows.forEach(row => {
+            gridHtml += `
+                <div class="sys3-meter-card">
+                    <div>${row.meterNo}</div>
+                    <div class="sys3-meter-sub-info">
+                        <span>口徑:${row.caliber}</span>
+                        <span>${row.category}</span>
+                        <span>${row.remark}</span>
+                    </div>
+                </div>`;
+        });
+        gridHtml += `</div>`;
+        document.getElementById('sys3-detail-content-wrapper').innerHTML = gridHtml;
+        document.getElementById('sys3_appContainer').scrollTo(0,0);
+    }
+
+    function sys3_closeDetailView() {
+        document.getElementById('sys3-detail-view').style.display = 'none';
+        document.getElementById('sys3-main-table-view').style.display = 'block';
     }
 
 </script>
